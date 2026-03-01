@@ -24,7 +24,6 @@ namespace Game
 #region Actions
         public event Action OnGameStarted;
         public event Action OnGameStopped;
-        // public event Action OnGameOver;
         public event Action OnScoreChanged;
 #endregion
 

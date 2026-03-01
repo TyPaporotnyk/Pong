@@ -108,6 +108,8 @@ MonoBehaviour:
   downKey: 115
   startPosition: {x: 0, y: 0, z: 0}
   gameManager: {fileID: 541461094202899135, guid: 234605cc020fdaa4485e5803ff2a54dd, type: 3}
+  topWall: {fileID: 3930595527968891677, guid: 303d5e1d37f06b221aa08e0ef7a3cce8, type: 3}
+  bottomWall: {fileID: 987383941267621777, guid: d805acdb6eca765e2b0d2df7203e39c2, type: 3}
 --- !u!61 &1850723104241267189
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -198,3 +200,5 @@ MonoBehaviour:
   downKey: 115
   startPosition: {x: 0, y: 0, z: 0}
   gameManager: {fileID: 541461094202899135, guid: 234605cc020fdaa4485e5803ff2a54dd, type: 3}
+  topWall: {fileID: 0}
+  bottomWall: {fileID: 0}

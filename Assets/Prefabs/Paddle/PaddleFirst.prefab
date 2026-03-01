@@ -57,6 +57,14 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7007407179297979643, guid: 060105892fba955d8870398cfe11d036, type: 3}
+      propertyPath: topWall
+      value: 
+      objectReference: {fileID: 3930595527968891677, guid: 303d5e1d37f06b221aa08e0ef7a3cce8, type: 3}
+    - target: {fileID: 7007407179297979643, guid: 060105892fba955d8870398cfe11d036, type: 3}
+      propertyPath: bottomWall
+      value: 
+      objectReference: {fileID: 987383941267621777, guid: d805acdb6eca765e2b0d2df7203e39c2, type: 3}
+    - target: {fileID: 7007407179297979643, guid: 060105892fba955d8870398cfe11d036, type: 3}
       propertyPath: gameManager
       value: 
       objectReference: {fileID: 0}
