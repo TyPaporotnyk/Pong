@@ -1,6 +1,7 @@
 using Core;
 using Core.Sound;
 using Game;
+using Mirror;
 using UnityEngine;
 
 namespace Ball
@@ -8,7 +9,7 @@ namespace Ball
     [RequireComponent(typeof(CircleCollider2D))]
     [RequireComponent(typeof(Rigidbody2D))]
     [RequireComponent(typeof(SoundManager))]
-    public class Ball : MonoBehaviour
+    public class Ball : NetworkBehaviour
     {
         [SerializeField] float startSpeed = 5f;
         [SerializeField] float speedIncrease = 0.5f;
@@ -30,23 +31,27 @@ namespace Ball
     
         void OnEnable()
         {
+            if (!isServer) return;
             gameManager.OnGameStarted += Reset;
             gameManager.OnGameStopped += Reset;
         }
 
         void OnDisable()
         {
+            if (!isServer) return;
             gameManager.OnGameStarted -= Reset;
             gameManager.OnGameStopped -= Reset;
         }
 
         void Start()
         {
+            if (!isServer) return;
             Reset();
         }
     
         void FixedUpdate()
         {
+            if (!isServer) return;
             Move();
         }
         
@@ -65,13 +70,14 @@ namespace Ball
 
         void OnCollisionEnter2D(Collision2D collision)
         {
+            if (!isServer) return;
             if (((1 << collision.gameObject.layer) & wallLayer.value) != 0)
             {
                 ContactPoint2D contact = collision.contacts[0];
                 
                 MirrorMoveDirection(contact.normal);
                 IncreaseSpeed();
-                PlaySound();
+                RpcPlaySound();
             }
         }
     
@@ -91,7 +97,8 @@ namespace Ball
             _speed = Mathf.Clamp(_speed, 0, maxSpeed);
         }
 
-        void PlaySound()
+        [ClientRpc]
+        void RpcPlaySound()
         {
             _soundManager.PlaySound(SoundType.Bounce);
         }

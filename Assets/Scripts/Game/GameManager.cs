@@ -1,12 +1,13 @@
 using System;
 using Core.Sound;
+using Mirror;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
 namespace Game
 {
     [RequireComponent(typeof(SoundManager))]
-    public class GameManager : MonoBehaviour
+    public class GameManager : NetworkBehaviour
     {
         [SerializeField] Goal.Goal goalFirst;
         [SerializeField] Goal.Goal goalSecond;
@@ -15,23 +16,30 @@ namespace Game
 
         private SoundManager _soundManager;
         private bool _isGameStarted;
+
+        // SyncVar автоматически синхронизирует счёт с клиентом
+        [SyncVar(hook = nameof(OnScoreChangedHook))]
         private int _firstPlayerScore;
+        [SyncVar(hook = nameof(OnScoreChangedHook))]
         private int _secondPlayerScore;
 
         public int FirstPlayerScore => _firstPlayerScore;
         public int SecondPlayerScore => _secondPlayerScore;
 
-#region Actions
+        #region Actions
         public event Action OnGameStarted;
         public event Action OnGameStopped;
         public event Action OnScoreChanged;
-#endregion
+        #endregion
 
         private Action _onGoalFirst;
         private Action _onGoalSecond;
 
         private void OnEnable()
         {
+            // Голы считает только сервер
+            if (!isServer) return;
+            
             _onGoalFirst = () => AddScore(ref _secondPlayerScore);
             _onGoalSecond = () => AddScore(ref _firstPlayerScore);
         
@@ -41,6 +49,7 @@ namespace Game
         
         void OnDisable()
         {
+            if (!isServer) return;
             goalFirst.OnGoal -= _onGoalFirst;
             goalSecond.OnGoal -= _onGoalSecond;
         }
@@ -66,6 +75,12 @@ namespace Game
             score++;
             PlayStopGameSound();
             StopGame();
+            RpcOnScoreChanged(); // сообщаем всем клиентам
+        }
+
+        [ClientRpc]
+        private void RpcOnScoreChanged()
+        {
             OnScoreChanged?.Invoke();
         }
 
@@ -91,17 +106,23 @@ namespace Game
 
         private void CheckExitMainMenu()
         {
-            if (Input.GetKeyDown(exitMainMenuKey)) ExitMainMenu();
-        }
-
-        private void ExitMainMenu()
-        {
-            SceneManager.LoadScene("MainMenuScene");
+            if (Input.GetKeyDown(exitMainMenuKey))
+            {
+                if (NetworkServer.active && NetworkClient.isConnected)
+                    NetworkManager.singleton.StopHost();
+                else
+                    NetworkManager.singleton.StopClient();
+            }
         }
         
         private void PlayStopGameSound()
         {
             _soundManager.PlaySound(SoundType.Stop);
+        }
+
+        private void OnScoreChangedHook(int oldVal, int newVal)
+        {
+            OnScoreChanged?.Invoke();
         }
     }
 }

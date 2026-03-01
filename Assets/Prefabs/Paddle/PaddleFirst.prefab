@@ -12,6 +12,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PaddleFirst
       objectReference: {fileID: 0}
+    - target: {fileID: 4545548023061722433, guid: 060105892fba955d8870398cfe11d036, type: 3}
+      propertyPath: _assetId
+      value: 2327235122
+      objectReference: {fileID: 0}
     - target: {fileID: 5440891944586623447, guid: 060105892fba955d8870398cfe11d036, type: 3}
       propertyPath: m_DefaultControlScheme
       value: KeyboardWASD
